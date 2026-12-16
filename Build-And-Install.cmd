@@ -32,6 +32,14 @@ echo.
 echo Installing into Revit 2025...
 call "SofTerPro\Install-SofTerPro.cmd"
 echo.
+echo ---- Check ----
+set "ADDINS=%APPDATA%\Autodesk\Revit\Addins\2025"
+for /f "tokens=2 delims=<>" %%A in ('findstr /i "<Assembly>" "%ADDINS%\SofTerPro.addin"') do set "LOADED=%%A"
+echo Revit 2025 will load: %ADDINS%\%LOADED%
+for %%F in ("%ADDINS%\%LOADED%") do echo   modified %%~tF, %%~zF bytes
+for %%F in ("SofTerPro\SheetOut\bin\x64\Release\SofTerPro.dll") do echo New build:  %%~tF, %%~zF bytes
+dir /b "%ADDINS%\*.addin"
+echo.
 echo Done. Next: add the HealthCheck "Batch Run" button (see docs\TESTING-STEP1.md, step 2).
 pause
 endlocal
