@@ -10,20 +10,27 @@ if not errorlevel 1 (
     exit /b 1
 )
 
+rem Find a dotnet that actually has an SDK (a runtime-only dotnet on PATH cannot build).
 set "DOTNET="
-where dotnet >nul 2>nul && set "DOTNET=dotnet"
-if not defined DOTNET if exist "%LOCALAPPDATA%\Microsoft\dotnet-sdk8\dotnet.exe" set "DOTNET=%LOCALAPPDATA%\Microsoft\dotnet-sdk8\dotnet.exe"
+if exist "%LOCALAPPDATA%\Microsoft\dotnet-sdk8\dotnet.exe" call :trysdk "%LOCALAPPDATA%\Microsoft\dotnet-sdk8\dotnet.exe"
+if not defined DOTNET if exist "%ProgramFiles%\dotnet\dotnet.exe" call :trysdk "%ProgramFiles%\dotnet\dotnet.exe"
+if not defined DOTNET call :trysdk dotnet
 if not defined DOTNET (
-    echo The .NET 8 SDK was not found. Install it from https://dotnet.microsoft.com/download/dotnet/8.0
+    echo No .NET SDK found on this PC.
+    echo Install the .NET 8 SDK ^(x64^) from https://dotnet.microsoft.com/download/dotnet/8.0 then run this again.
     pause
     exit /b 1
 )
+echo Using %DOTNET%
+
+set "OUT=SofTerPro\SheetOut\bin\x64\Release\SofTerPro.dll"
+if exist "%OUT%" del /q "%OUT%"
 
 echo Building SofTer-Pro...
 "%DOTNET%" build "SofTerPro\SheetOut\SofTerPro.csproj" -c Release -p:Platform=x64
-if errorlevel 1 (
+if not exist "%OUT%" (
     echo.
-    echo BUILD FAILED. Copy the red error lines above and send them to Claude.
+    echo BUILD FAILED. Take a screenshot of the errors above ^(red / "error CS..." lines^) and send it to Claude.
     pause
     exit /b 1
 )
@@ -43,3 +50,9 @@ echo.
 echo Done. Next: add the HealthCheck "Batch Run" button (see docs\TESTING-STEP1.md, step 2).
 pause
 endlocal
+goto :eof
+
+:trysdk
+"%~1" --list-sdks 2>nul | findstr /r "^[0-9]" >nul
+if not errorlevel 1 set "DOTNET=%~1"
+goto :eof
