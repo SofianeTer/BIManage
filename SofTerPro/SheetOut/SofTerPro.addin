@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>SofTer-Pro</Name>
+    <Assembly>SofTerPro\SofTerPro.dll</Assembly>
+    <AddInId>B4F7A2D1-6C3E-4E58-A9D0-2F8E51C7B346</AddInId>
+    <FullClassName>SofTerPro.App</FullClassName>
+    <VendorId>SOFTER</VendorId>
+    <VendorDescription>SofTer-Pro - batch exporter for Revit sheets and models</VendorDescription>
+  </AddIn>
+</RevitAddIns>

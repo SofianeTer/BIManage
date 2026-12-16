@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2025</RevitVersion>
+    <TargetFramework Condition="$(RevitVersion) &gt;= 2025">net8.0-windows</TargetFramework>
+    <TargetFramework Condition="$(RevitVersion) &lt; 2025">net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <AssemblyName>SofTerPro</AssemblyName>
+    <RootNamespace>SofTerPro</RootNamespace>
+    <LangVersion Condition="$(RevitVersion) &lt; 2025">7.3</LangVersion>
+    <DefineConstants Condition="$(RevitVersion) &gt;= 2022">$(DefineConstants);REVIT2022_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="$(RevitVersion) &gt;= 2024">$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Nullable>disable</Nullable>
+
+    <Company>KCD</Company>
+    <Product>SofTer-Pro</Product>
+    <Description>Batch export of Revit sheets and models (PDF, DWG, DGN, DWF, NWC, IFC).</Description>
+    <Version>1.0.0</Version>
+    <Copyright>KCD</Copyright>
+
+    <!-- Revit install folder (override with /p:RevitInstallDir=...) -->
+    <RevitInstallDir Condition="'$(RevitInstallDir)' == ''">C:\Program Files\Autodesk\Revit $(RevitVersion)</RevitInstallDir>
+
+    <!-- Set to true to copy the add-in into %AppData%\Autodesk\Revit\Addins\2021 after each build -->
+    <DeployToRevit Condition="'$(DeployToRevit)' == ''">false</DeployToRevit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RevitAPI">
+      <HintPath>$(RevitInstallDir)\RevitAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="RevitAPIUI">
+      <HintPath>$(RevitInstallDir)\RevitAPIUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Drawing" Condition="$(RevitVersion) &lt; 2025" />
+    <Reference Include="System.Management" Condition="$(RevitVersion) &lt; 2025" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(RevitVersion) &gt;= 2025">
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="SofTerPro.addin" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="DeployAddin" AfterTargets="Build" Condition="'$(DeployToRevit)' == 'true'">
+    <PropertyGroup>
+      <AddinRoot>$(AppData)\Autodesk\Revit\Addins\$(RevitVersion)</AddinRoot>
+    </PropertyGroup>
+    <Copy SourceFiles="$(OutDir)SofTerPro.addin" DestinationFolder="$(AddinRoot)" />
+    <Copy SourceFiles="$(OutDir)SofTerPro.dll;$(OutDir)SofTerPro.pdb" DestinationFolder="$(AddinRoot)\SofTerPro" />
+  </Target>
+
+</Project>

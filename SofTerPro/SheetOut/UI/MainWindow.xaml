@@ -1,0 +1,1214 @@
+<Window x:Class="SofTerPro.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SofTerPro.UI"
+        Title="SofTer-Pro"
+        Width="1240" Height="820" MinWidth="1040" MinHeight="700"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="13"
+        Background="{DynamicResource ContentBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <local:BoolToVisibilityConverter x:Key="Vis"/>
+            <local:LogLevelToBrushConverter x:Key="LogBrush"/>
+            <local:IntEqualsConverter x:Key="IntEq"/>
+            <local:InvertBoolConverter x:Key="Not"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource ContentBrush}" TextElement.Foreground="{StaticResource TextBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="256"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============================== SIDEBAR ============================== -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Border Background="{StaticResource DotGridBrush}" Opacity="0.65" IsHitTestVisible="False"/>
+                <DockPanel>
+                    <!-- brand -->
+                    <StackPanel DockPanel.Dock="Top" Margin="20,18,14,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Image x:Name="LogoImage" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <local:DotMatrixText Text="SOFTER-PRO" Pitch="2.8" DotSize="2" Foreground="{StaticResource AccentDarkBrush}"/>
+                                <TextBlock Text="Sheet and model exporter" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Margin="0,12,0,0" Padding="10,6" CornerRadius="4" Background="{StaticResource CardBrush}"
+                                BorderBrush="{StaticResource LineBrush}" BorderThickness="1" ToolTip="{Binding DocumentTitle}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource AccentDarkBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding DocumentTitle}" FontSize="12" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis" MaxWidth="170"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- export footer: the one primary action, always visible -->
+                    <Border DockPanel.Dock="Bottom" Margin="12,8,12,14" Padding="14,12" CornerRadius="6" Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource AccentLineBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <local:DotMatrixText Text="{Binding CheckedSheetCount, StringFormat={}{0} SHEETS}" Pitch="3" DotSize="2.1"
+                                                 Foreground="{StaticResource AccentDarkBrush}"/>
+                            <TextBlock Margin="0,8,0,0" Foreground="{StaticResource TextBrush}" FontSize="12">
+                                <Run Text="{Binding CheckedViewCount, Mode=OneWay}"/><Run Text=" 3D views checked"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding SidebarSummary}" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,2,0,10" TextWrapping="Wrap"/>
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding ExportCommand}" Padding="12,11">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Export"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding ReloadCommand}" Margin="0,4,0,0" HorizontalAlignment="Center"
+                                    ToolTip="Re-read sheets, revisions and views from the model">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0"/>
+                                    <TextBlock Text="Reload from model" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- profile -->
+                    <Border DockPanel.Dock="Bottom" Margin="12,0,12,0" Padding="10,10,10,4" CornerRadius="6" Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,4" ToolTip="Saved setups">
+                                <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                                          ToolTip="Pick a saved setup to load all its settings"/>
+                                <TextBlock Text="Choose a saved setup..." Margin="11,0,30,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                           Foreground="{StaticResource PlaceholderBrush}" FontSize="12"
+                                           Visibility="{Binding SelectedProfile, Converter={StaticResource Vis}, ConverterParameter=invert}"/>
+                            </Grid>
+                            <UniformGrid Columns="5">
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding SaveProfileCommand}" ToolTip="Save the current settings into this profile">
+                                    <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}"/>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding SaveProfileAsCommand}" ToolTip="Save as a new profile...">
+                                    <TextBlock Text="&#xE792;" Style="{StaticResource Icon}"/>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding DeleteProfileCommand}" ToolTip="Delete this profile">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}"/>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ImportProfileCommand}" ToolTip="Import a profile file (shared by a colleague)">
+                                    <TextBlock Text="&#xE8B5;" Style="{StaticResource Icon}"/>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ExportProfileCommand}" ToolTip="Export the current setup to a file to share it">
+                                    <TextBlock Text="&#xEDE1;" Style="{StaticResource Icon}"/>
+                                </Button>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- navigation: grouped in the order people actually work -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,6">
+                        <StackPanel>
+                            <local:DotMatrixText Text="SELECT" Pitch="1.9" DotSize="1.4" UnlitBrush="{x:Null}" Foreground="{StaticResource MutedBrush}" Margin="22,6,0,5" HorizontalAlignment="Left"/>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Choose which sheets to export"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=0}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Sheets" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Pick what to export" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Style="{StaticResource NavBadge}" Visibility="{Binding CheckedSheetCount, Converter={StaticResource Vis}}">
+                                        <TextBlock Text="{Binding CheckedSheetCount}" Foreground="White" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+
+                            <local:DotMatrixText Text="CONFIGURE" Pitch="1.9" DotSize="1.4" UnlitBrush="{x:Null}" Foreground="{StaticResource MutedBrush}" Margin="22,12,0,5" HorizontalAlignment="Left"/>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Build file names from sheet and project parameters"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=1}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE8AC;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="File naming" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Names from parameters" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Review and edit the revisions on the checked sheets"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=2}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Revisions" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Review and edit" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Style="{StaticResource NavBadge}" Background="{StaticResource WarnBrush}"
+                                            Visibility="{Binding PendingRevisionChanges, Converter={StaticResource Vis}}" ToolTip="Pending revision changes">
+                                        <TextBlock Text="{Binding PendingRevisionChanges}" Foreground="#1B1206" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Turn on PDF, DWG, DGN and DWF and set their options"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=3}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE7C3;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Sheet formats" FontWeight="SemiBold"/>
+                                        <TextBlock Text="PDF · DWG · DGN · DWF" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Export NWC and IFC from 3D views or the whole model"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=4}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE81E;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="3D models" FontWeight="SemiBold"/>
+                                        <TextBlock Text="NWC · IFC" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </RadioButton>
+
+                            <local:DotMatrixText Text="DELIVER" Pitch="1.9" DotSize="1.4" UnlitBrush="{x:Null}" Foreground="{StaticResource MutedBrush}" Margin="22,12,0,5" HorizontalAlignment="Left"/>
+                            <RadioButton Style="{StaticResource NavItem}" ToolTip="Choose the folder, check the summary and read the export log"
+                                         IsChecked="{Binding PageIndex, Converter={StaticResource IntEq}, ConverterParameter=5}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="16"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Output and log" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Folder, summary, results" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </RadioButton>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================== PAGES ============================== -->
+        <Border Grid.Column="1" Background="{StaticResource DotGridBrush}" IsHitTestVisible="False"/>
+        <TabControl Grid.Column="1" Style="{StaticResource PageHost}" SelectedIndex="{Binding PageIndex}">
+
+            <!-- ======================= 0 SHEETS ======================= -->
+            <TabItem>
+                <DockPanel Margin="28,24,28,20">
+                    <StackPanel DockPanel.Dock="Top">
+                        <local:DotMatrixText Text="Sheets" Style="{StaticResource PageTitleDot}"/>
+                        <TextBlock Style="{StaticResource PageSubtitle}"
+                                   Text="Check the sheets to export. Sheets selected in the Project Browser are checked automatically. Select rows and use 'Check highlighted' for quick picks."/>
+                    </StackPanel>
+
+                    <Grid DockPanel.Dock="Top" Margin="0,16,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource SearchBox}" Tag="Search by number, name or revision..."
+                                 Text="{Binding SheetSearch, UpdateSourceTrigger=PropertyChanged}"/>
+                        <ComboBox Grid.Column="1" Margin="10,0" ItemsSource="{Binding SheetSets}" SelectedItem="{Binding SelectedSheetSet}"
+                                  ToolTip="Filter by a saved Revit sheet set"/>
+                        <CheckBox Grid.Column="2" Content="Checked only" IsChecked="{Binding ShowCheckedOnly}" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding CheckAllCommand}" Margin="0,0,6,0" ToolTip="Check every sheet in the list (respects the filter)">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE73A;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Check all"/></StackPanel>
+                            </Button>
+                            <Button Command="{Binding UncheckAllCommand}" Margin="0,0,6,0">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE739;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Uncheck all"/></StackPanel>
+                            </Button>
+                            <Button Command="{Binding InvertCommand}" Margin="0,0,16,0" Content="Invert"/>
+                            <Button Click="CheckHighlighted_Click" Margin="0,0,6,0" Content="Check highlighted"/>
+                            <Button Click="UncheckHighlighted_Click" Content="Uncheck highlighted"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SheetCountText}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                   Foreground="{StaticResource MutedBrush}"/>
+                    </Grid>
+
+                    <Border Style="{StaticResource Card}" Padding="0" Margin="0">
+                        <DataGrid x:Name="SheetGrid" ItemsSource="{Binding SheetsView}" IsReadOnly="True" Margin="1">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="44" CanUserSort="True" SortMemberPath="IsChecked">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Number" Binding="{Binding Number}" Width="110" FontWeight="SemiBold"/>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*"/>
+                                <DataGridTextColumn Header="Rev." Binding="{Binding CurrentRevision}" Width="60"/>
+                                <DataGridTextColumn Header="Rev. date" Binding="{Binding CurrentRevisionDate}" Width="95"/>
+                                <DataGridTextColumn Header="Size" Binding="{Binding SizeLabel}" Width="130"/>
+                                <DataGridTemplateColumn Header="Output file name" Width="2*" SortMemberPath="OutputName">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding OutputName}" Foreground="{StaticResource AccentDarkBrush}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding OutputName}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- ======================= 1 NAMING ======================= -->
+            <TabItem>
+                <Grid Margin="28,24,28,20">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="330"/></Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,16">
+                        <local:DotMatrixText Text="File naming" Style="{StaticResource PageTitleDot}"/>
+                        <TextBlock Style="{StaticResource PageSubtitle}"
+                                   Text="Click into a name template, then double-click a parameter on the right to insert it. {Name} reads the sheet/view parameter, {P:Name} reads Project Information."/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
+                        <StackPanel>
+                            <!-- sheet template -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Sheet file name" Style="{StaticResource CardTitle}"/>
+                                        <TextBlock Text="  PDF · DWG · DGN · DWF" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBox x:Name="SheetTemplateBox" Style="{StaticResource TemplateBox}" Margin="0,12,0,0"
+                                             Text="{Binding Settings.SheetTemplate, UpdateSourceTrigger=PropertyChanged}" GotKeyboardFocus="Template_GotFocus"/>
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <TextBlock Text="Insert:" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource ChipButton}" Content=" - " Tag=" - " Click="InsertText_Click"/>
+                                        <Button Style="{StaticResource ChipButton}" Content=" _ " Tag="_" Click="InsertText_Click"/>
+                                        <Button Style="{StaticResource ChipButton}" Content=" . " Tag="." Click="InsertText_Click"/>
+                                        <Button Style="{StaticResource ChipButton}" Content="space" Tag=" " Click="InsertText_Click"/>
+                                        <Button Style="{StaticResource ChipButton}" Content="Clear" Tag="" Click="ClearTemplate_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Presets" Style="{StaticResource FieldLabel}"/>
+                                    <ItemsControl ItemsSource="{Binding SheetPresets}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource ChipButton}" Content="{Binding Label}" ToolTip="{Binding Template}" Click="SheetPreset_Click"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="Preview" Style="{StaticResource FieldLabel}"/>
+                                    <Border Background="{StaticResource AccentSofterBrush}" CornerRadius="6" Padding="12,9">
+                                        <TextBlock FontFamily="Consolas" Foreground="{StaticResource AccentDarkBrush}" TextWrapping="Wrap">
+                                            <Run Text="{Binding SheetPreview, Mode=OneWay}"/><Run Text=".pdf" Foreground="{StaticResource MutedBrush}"/>
+                                        </TextBlock>
+                                    </Border>
+                                    <Border Background="{StaticResource WarnSoftBrush}" CornerRadius="6" Padding="12,8" Margin="0,8,0,0"
+                                            Visibility="{Binding HasDuplicateNames, Converter={StaticResource Vis}}">
+                                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource WarnBrush}"
+                                                   Text="Some checked sheets resolve to the same file name. They will get _2, _3 ... suffixes. Add {Sheet Number} to keep names unique."/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- combined pdf -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Combined PDF name" Style="{StaticResource CardTitle}"/>
+                                        <TextBlock Text="  used when 'Combine into one PDF' is on" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBox x:Name="CombinedTemplateBox" Style="{StaticResource TemplateBox}" Margin="0,12,0,0"
+                                             Text="{Binding Settings.CombinedTemplate, UpdateSourceTrigger=PropertyChanged}" GotKeyboardFocus="Template_GotFocus"/>
+                                    <Border Background="{StaticResource AccentSofterBrush}" CornerRadius="6" Padding="12,9" Margin="0,10,0,0">
+                                        <TextBlock FontFamily="Consolas" Foreground="{StaticResource AccentDarkBrush}" TextWrapping="Wrap">
+                                            <Run Text="{Binding CombinedPreview, Mode=OneWay}"/><Run Text=".pdf" Foreground="{StaticResource MutedBrush}"/>
+                                        </TextBlock>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- model template -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE81E;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="3D model file name" Style="{StaticResource CardTitle}"/>
+                                        <TextBlock Text="  NWC · IFC" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBox x:Name="ModelTemplateBox" Style="{StaticResource TemplateBox}" Margin="0,12,0,0"
+                                             Text="{Binding Settings.ModelTemplate, UpdateSourceTrigger=PropertyChanged}" GotKeyboardFocus="Template_GotFocus"/>
+                                    <ItemsControl ItemsSource="{Binding ModelPresets}" Margin="0,10,0,0">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource ChipButton}" Content="{Binding Label}" ToolTip="{Binding Template}" Click="ModelPreset_Click"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Border Background="{StaticResource AccentSofterBrush}" CornerRadius="6" Padding="12,9" Margin="0,4,0,0">
+                                        <TextBlock FontFamily="Consolas" Foreground="{StaticResource AccentDarkBrush}" TextWrapping="Wrap">
+                                            <Run Text="{Binding ModelPreview, Mode=OneWay}"/><Run Text=".nwc" Foreground="{StaticResource MutedBrush}"/>
+                                        </TextBlock>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Clean-up" Style="{StaticResource CardTitle}" Margin="0,0,0,6"/>
+                                    <CheckBox Content="Replace spaces with underscores" IsChecked="{Binding Settings.ReplaceSpaces}"/>
+                                    <CheckBox Content="UPPERCASE file names" IsChecked="{Binding Settings.UpperCase}"/>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                               Text="Characters that Windows does not allow in file names ( \ / : * ? &quot; &lt; &gt; | ) are always replaced with _."/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- parameter picker -->
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}" Margin="0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Parameters" Style="{StaticResource CardTitle}"/>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,2,0,10" Text="Double-click to insert at the cursor. Sample values come from the first checked sheet."/>
+                            <TextBox DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Tag="Find a parameter..."
+                                     Text="{Binding TokenSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                            <Button DockPanel.Dock="Bottom" Style="{StaticResource AccentButton}" Margin="0,10,0,0" Padding="10,8" Click="InsertToken_Click">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Insert selected parameter"/></StackPanel>
+                            </Button>
+                            <ListBox x:Name="TokenList" ItemsSource="{Binding TokensView}" Style="{StaticResource CleanList}"
+                                     ItemContainerStyle="{StaticResource CleanListItem}" MouseDoubleClick="TokenList_MouseDoubleClick"
+                                     VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                                <ListBox.GroupStyle>
+                                    <GroupStyle>
+                                        <GroupStyle.HeaderTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" Margin="4,10,0,4"/>
+                                            </DataTemplate>
+                                        </GroupStyle.HeaderTemplate>
+                                    </GroupStyle>
+                                </ListBox.GroupStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel ToolTip="{Binding Token}">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Sample}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding Sample, Converter={StaticResource Vis}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ======================= 2 REVISIONS ======================= -->
+            <TabItem>
+                <Grid Margin="28,24,28,20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1.1*"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,16">
+                        <local:DotMatrixText Text="Revisions" Style="{StaticResource PageTitleDot}"/>
+                        <TextBlock Style="{StaticResource PageSubtitle}"
+                                   Text="All revisions found on the checked sheets. Edit dates, descriptions and issue info, add or remove revisions on sheets, then apply - before printing. Issued revisions are unlocked and re-issued automatically."/>
+                    </StackPanel>
+
+                    <!-- revisions table -->
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="18,14,18,10">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Project revisions" Style="{StaticResource CardTitle}"/>
+                                    <TextBlock Text="{Binding CheckedRevisionSummary}" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <CheckBox Content="Only on checked sheets" IsChecked="{Binding OnlyRevisionsOnChecked}" Margin="0,0,14,0"/>
+                                    <Button Command="{Binding NewRevisionCommand}" Margin="0,0,6,0">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="New revision"/></StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding RevertRevisionsCommand}" Margin="0,0,6,0">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7A7;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Revert"/></StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource AccentButton}" Command="{Binding ApplyRevisionsCommand}">
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="{Binding ApplyRevisionsText}"/></StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <DataGrid x:Name="RevisionGrid" ItemsSource="{Binding RevisionsView}" SelectionMode="Single" Margin="1,0,1,1">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource WarnSoftBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Seq." Binding="{Binding Sequence}" IsReadOnly="True" Width="50"/>
+                                    <DataGridTextColumn Header="Rev." Binding="{Binding Number}" IsReadOnly="True" Width="55" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="Date" Binding="{Binding Date, UpdateSourceTrigger=LostFocus}" Width="100"
+                                                        EditingElementStyle="{StaticResource CellEditBox}"/>
+                                    <DataGridTextColumn Header="Description" Binding="{Binding Description, UpdateSourceTrigger=LostFocus}" Width="2*"
+                                                        EditingElementStyle="{StaticResource CellEditBox}"/>
+                                    <DataGridTextColumn Header="Issued to" Binding="{Binding IssuedTo, UpdateSourceTrigger=LostFocus}" Width="*"
+                                                        EditingElementStyle="{StaticResource CellEditBox}"/>
+                                    <DataGridTextColumn Header="Issued by" Binding="{Binding IssuedBy, UpdateSourceTrigger=LostFocus}" Width="*"
+                                                        EditingElementStyle="{StaticResource CellEditBox}"/>
+                                    <DataGridTemplateColumn Header="Issued" Width="60">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding Issued, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Show" Width="155">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <ComboBox MinHeight="24" Padding="6,2" SelectedItem="{Binding Visibility, UpdateSourceTrigger=PropertyChanged}"
+                                                          ItemsSource="{Binding DataContext.RevisionVisibilityOptions, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="On checked" Binding="{Binding CheckedSheetCount}" IsReadOnly="True" Width="95"/>
+                                    <DataGridTextColumn Header="All sheets" Binding="{Binding TotalSheetCount}" IsReadOnly="True" Width="75"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- per sheet assignment -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource Card}" Margin="0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Checked sheets" Style="{StaticResource CardTitle}"/>
+                                <TextBlock DockPanel.Dock="Top" Text="Pick a sheet to see its revisions." Style="{StaticResource Hint}" Margin="0,2,0,8"/>
+                                <ListBox ItemsSource="{Binding CheckedSheetsView}" SelectedItem="{Binding SelectedRevisionSheet}"
+                                         Style="{StaticResource CleanList}" ItemContainerStyle="{StaticResource CleanListItem}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis"/>
+                                                <Border Grid.Column="1" Background="{StaticResource AccentSoftBrush}" CornerRadius="4" Padding="6,0" Margin="8,0,0,0"
+                                                        Visibility="{Binding CurrentRevision, Converter={StaticResource Vis}}">
+                                                    <TextBlock Text="{Binding CurrentRevision}" FontSize="11" Foreground="{StaticResource AccentDarkBrush}"/>
+                                                </Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource CardTitle}">
+                                    <Run Text="Revisions on "/><Run Text="{Binding SelectedRevisionSheet.Number, Mode=OneWay}" Foreground="{StaticResource AccentDarkBrush}"/>
+                                </TextBlock>
+                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,2,0,8"
+                                           Text="Tick to show a revision in the title block schedule. Locked rows come from revision clouds."/>
+
+                                <Border DockPanel.Dock="Bottom" Background="{StaticResource AccentSofterBrush}" CornerRadius="8" Padding="10" Margin="0,10,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="All checked sheets:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" FontSize="12"/>
+                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Revisions}" SelectedItem="{Binding BulkRevision}" DisplayMemberPath="Display"/>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                                            <Button Command="{Binding BulkAddCommand}" Content="Add" Margin="0,0,6,0" ToolTip="Add this revision to every checked sheet"/>
+                                            <Button Command="{Binding BulkRemoveCommand}" Content="Remove" ToolTip="Remove this revision from every checked sheet"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding SelectedSheetLinks}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Padding="8,5" CornerRadius="6" Margin="0,1" ToolTip="{Binding LockHint}">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource WarnSoftBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                        <CheckBox IsChecked="{Binding IsOnSheet, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" Margin="0,0,8,0"/>
+                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                            <Run Text="{Binding Display, Mode=OneWay}"/>
+                                                            <Run Text="{Binding Revision.Date, Mode=OneWay}" Foreground="{StaticResource MutedBrush}"/>
+                                                        </TextBlock>
+                                                        <TextBlock Grid.Column="2" Text="&#xE72E;" Style="{StaticResource Icon}" Foreground="{StaticResource MutedBrush}"
+                                                                   Visibility="{Binding IsLockedByCloud, Converter={StaticResource Vis}}"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- ======================= 3 SHEET FORMATS ======================= -->
+            <TabItem>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="28,24,28,20">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,16">
+                            <local:DotMatrixText Text="Sheet formats" Style="{StaticResource PageTitleDot}"/>
+                            <TextBlock Style="{StaticResource PageSubtitle}" Text="Turn on the formats you need. Each checked sheet is written once per format."/>
+                        </StackPanel>
+
+                        <!-- PDF -->
+                        <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Card}">
+                            <StackPanel>
+                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportPdf}">
+                                    <StackPanel>
+                                        <TextBlock Text="PDF" Style="{StaticResource CardTitle}"/>
+                                        <TextBlock Text="Revit's own PDF export, or a PDF printer" Style="{StaticResource Hint}"/>
+                                    </StackPanel>
+                                </CheckBox>
+
+                                <!-- engine: Revit 2022+ can export PDF itself at the exact sheet size -->
+                                <WrapPanel Margin="0,14,0,0" IsEnabled="{Binding Settings.ExportPdf}"
+                                           Visibility="{Binding Settings.PdfNativeAvailable, Converter={StaticResource Vis}}">
+                                    <!-- Each radio sits in its own parent so WPF's group logic stays out of it:
+                                         the binding alone decides which one is checked. -->
+                                    <Border>
+                                        <RadioButton IsChecked="{Binding Settings.PdfNative}"
+                                                     Content="Revit PDF export: paper matches each sheet (recommended)"/>
+                                    </Border>
+                                    <Border>
+                                        <RadioButton IsChecked="{Binding Settings.PdfNative, Converter={StaticResource Not}}"
+                                                     Content="PDF printer driver"/>
+                                    </Border>
+                                </WrapPanel>
+
+                                <Grid IsEnabled="{Binding Settings.ExportPdf}" Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+                                    <!-- left (Revit export): paper is the sheet size, nothing to set -->
+                                    <StackPanel Visibility="{Binding Settings.PdfUsesPrinter, Converter={StaticResource Vis}, ConverterParameter=invert}">
+                                        <TextBlock Text="Paper size" Style="{StaticResource FieldLabel}"/>
+                                        <Border Background="{StaticResource SuccessSoftBrush}" CornerRadius="4" Padding="12,10">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource SuccessBrush}" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource SuccessBrush}"
+                                                           Text="Every page is exactly the size of its title block: an A1 sheet becomes an A1 page (841 x 594 mm), an A0 sheet an A0 page. No printer driver, no paper mapping, no Save dialogs."/>
+                                            </DockPanel>
+                                        </Border>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
+                                                   Text="For a 1:1 copy of the sheet keep Zoom at 100% and Paper placement at Center."/>
+                                    </StackPanel>
+
+                                    <!-- left (printer driver): printer & paper -->
+                                    <StackPanel Visibility="{Binding Settings.PdfUsesPrinter, Converter={StaticResource Vis}}">
+                                        <TextBlock Text="PDF printer" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Settings.PdfPrinter}"/>
+                                        <Border Background="{StaticResource SuccessSoftBrush}" CornerRadius="6" Padding="10,7" Margin="0,8,0,0"
+                                                Visibility="{Binding PdfDriverSilent, Converter={StaticResource Vis}}">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource SuccessBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource SuccessBrush}" Text="{Binding PdfDriverHint}"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <Border Background="{StaticResource WarnSoftBrush}" CornerRadius="6" Padding="10,7" Margin="0,8,0,0"
+                                                Visibility="{Binding PdfDriverSilent, Converter={StaticResource Vis}, ConverterParameter=invert}">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource WarnBrush}" Margin="0,2,8,0" VerticalAlignment="Top"/>
+                                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource WarnBrush}" Text="{Binding PdfDriverHint}"/>
+                                            </DockPanel>
+                                        </Border>
+
+                                        <TextBlock Text="Print setup" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding PrintSetups}" SelectedItem="{Binding Settings.PdfPrintSetup}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                                   Text="Pick a print setup saved in the project to use it as-is, or keep SofTer-Pro options to control paper and layout here."/>
+
+                                        <StackPanel IsEnabled="{Binding Settings.PdfUseSheetOutLayout}">
+                                            <TextBlock Text="Paper size" Style="{StaticResource FieldLabel}"/>
+                                            <ComboBox ItemsSource="{Binding PaperSizes}" SelectedItem="{Binding Settings.PdfPaper}"/>
+
+                                            <TextBlock Text="Paper per title-block size (used when Paper size is Auto)" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                                            <Border Background="{StaticResource AccentSofterBrush}" CornerRadius="8" Padding="8,4">
+                                                <Grid>
+                                                    <TextBlock Text="No sheets in this project." Style="{StaticResource Hint}" Margin="4,6"
+                                                               Visibility="{Binding PaperMappings.Count, Converter={StaticResource Vis}, ConverterParameter=invert}"/>
+                                                    <ItemsControl ItemsSource="{Binding PaperMappings}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Padding="6,6" CornerRadius="6" Margin="0,2">
+                                                                    <Border.Style>
+                                                                        <Style TargetType="Border">
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding NeedsAttention}" Value="True">
+                                                                                    <Setter Property="Background" Value="{StaticResource WarnSoftBrush}"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Border.Style>
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
+                                                                        <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                            <TextBlock Text="{Binding CountText}" Style="{StaticResource Hint}" FontSize="11"/>
+                                                                        </StackPanel>
+                                                                        <ComboBox Grid.Column="1" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}"/>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- right: layout & appearance -->
+                                    <StackPanel Grid.Column="2" IsEnabled="{Binding Settings.PdfLayoutEditable}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Orientation" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Settings.PdfOrientation}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Zoom" Style="{StaticResource FieldLabel}"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <ComboBox ItemsSource="{Binding ZoomModes}" SelectedItem="{Binding Settings.PdfZoomMode}"/>
+                                                    <TextBox Grid.Column="1" Width="64" Margin="6,0,0,0" Padding="6,4" HorizontalContentAlignment="Center"
+                                                             Text="{Binding Settings.PdfZoomPercent}" ToolTip="Zoom in percent"
+                                                             Visibility="{Binding Settings.PdfZoomIsCustom, Converter={StaticResource Vis}}"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Paper placement" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding Placements}" SelectedItem="{Binding Settings.PdfPlacement}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" IsEnabled="{Binding Settings.PdfPlacementIsCorner}">
+                                                <TextBlock Text="Margin" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding MarginTypes}" SelectedItem="{Binding Settings.PdfMarginType}"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <Grid Margin="0,8,0,0" Visibility="{Binding Settings.PdfMarginIsUser, Converter={StaticResource Vis}}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/>
+                                                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="X offset (mm)" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox Grid.Column="1" Text="{Binding Settings.PdfMarginXmm}" Padding="6,4"/>
+                                            <TextBlock Grid.Column="3" Text="Y offset (mm)" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox Grid.Column="4" Text="{Binding Settings.PdfMarginYmm}" Padding="6,4"/>
+                                        </Grid>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="Colors" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding ColorModes}" SelectedItem="{Binding Settings.PdfColor}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Raster quality" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding RasterQualities}" SelectedItem="{Binding Settings.PdfRaster}"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Text="Appearance" Style="{StaticResource FieldLabel}"/>
+                                        <UniformGrid Columns="2">
+                                            <CheckBox Content="Vector processing" IsChecked="{Binding Settings.PdfVectorProcessing}"/>
+                                            <CheckBox Content="Halftone as thin lines" IsChecked="{Binding Settings.PdfHalftoneThinLines}"/>
+                                            <CheckBox Content="Mask coincident lines" IsChecked="{Binding Settings.PdfMaskCoincidentLines}"/>
+                                            <CheckBox Content="Links in blue" IsChecked="{Binding Settings.PdfLinksInBlue}"/>
+                                        </UniformGrid>
+
+                                        <TextBlock Text="Hide" Style="{StaticResource FieldLabel}"/>
+                                        <UniformGrid Columns="2">
+                                            <CheckBox Content="Ref / work planes" IsChecked="{Binding Settings.PdfHideRefPlanes}"/>
+                                            <CheckBox Content="Scope boxes" IsChecked="{Binding Settings.PdfHideScopeBoxes}"/>
+                                            <CheckBox Content="Crop boundaries" IsChecked="{Binding Settings.PdfHideCropBoundaries}"/>
+                                            <CheckBox Content="Unreferenced view tags" IsChecked="{Binding Settings.PdfHideUnreferencedTags}"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Separator Margin="0,14" Background="{StaticResource LineBrush}"/>
+                                <Grid IsEnabled="{Binding Settings.ExportPdf}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.PdfCombine}">
+                                        <StackPanel>
+                                            <TextBlock Text="Combine into one PDF" FontWeight="SemiBold"/>
+                                            <TextBlock Text="All checked sheets in one file." Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Grid Grid.Column="2" Visibility="{Binding Settings.PdfUsesPrinter, Converter={StaticResource Vis}}">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="Max wait per PDF (seconds)" ToolTip="SofTer-Pro continues as soon as each PDF is written; this is only the upper limit."
+                                                   Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Settings.PdfWaitSeconds}" HorizontalContentAlignment="Center" Padding="6,4"/>
+                                    </Grid>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid Grid.Row="2" Grid.ColumnSpan="3" Columns="3">
+                            <!-- DWG -->
+                            <Border Style="{StaticResource Card}" Margin="0,0,8,14">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportDwg}">
+                                        <StackPanel>
+                                            <TextBlock Text="DWG" Style="{StaticResource CardTitle}"/>
+                                            <TextBlock Text="One file per sheet, no xrefs" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <StackPanel IsEnabled="{Binding Settings.ExportDwg}">
+                                        <TextBlock Text="Export setup (from the project)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DwgSetups}" SelectedItem="{Binding Settings.DwgSetup}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                                   Text="Layers, line weights and units come from the setup (File > Export > Options > Export Setups DWG/DXF)."/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- DGN -->
+                            <Border Style="{StaticResource Card}" Margin="4,0,4,14">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportDgn}">
+                                        <StackPanel>
+                                            <TextBlock Text="DGN" Style="{StaticResource CardTitle}"/>
+                                            <TextBlock Text="MicroStation V8, one per sheet" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <StackPanel IsEnabled="{Binding Settings.ExportDgn}">
+                                        <TextBlock Text="Export setup (from the project)" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DgnSetups}" SelectedItem="{Binding Settings.DgnSetup}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- DWF -->
+                            <Border Style="{StaticResource Card}" Margin="8,0,0,14">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportDwf}">
+                                        <StackPanel>
+                                            <TextBlock Text="DWF" Style="{StaticResource CardTitle}"/>
+                                            <TextBlock Text="For Autodesk Design Review" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <StackPanel IsEnabled="{Binding Settings.ExportDwf}">
+                                        <TextBlock Text="Image quality" Style="{StaticResource FieldLabel}"/>
+                                        <ComboBox ItemsSource="{Binding DwfQualities}" SelectedItem="{Binding Settings.DwfImageQuality}"/>
+                                        <CheckBox Content="Include element properties" IsChecked="{Binding Settings.DwfExportObjectData}" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ======================= 4 3D MODELS ======================= -->
+            <TabItem>
+                <Grid Margin="28,24,28,20">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,16">
+                        <local:DotMatrixText Text="3D models" Style="{StaticResource PageTitleDot}"/>
+                        <TextBlock Style="{StaticResource PageSubtitle}" Text="Export Navisworks (NWC) and IFC files from 3D views or from the whole model."/>
+                    </StackPanel>
+
+                    <!-- source -->
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Source" Style="{StaticResource CardTitle}"/>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,8">
+                                <RadioButton Content="Checked 3D views (one file each)" IsChecked="{Binding Settings.ModelUseViews}" GroupName="scope"/>
+                                <RadioButton Content="Entire model (one file)" IsChecked="{Binding Settings.ModelWholeModel}" GroupName="scope"/>
+                            </StackPanel>
+                            <Grid DockPanel.Dock="Top" Margin="0,0,0,8" IsEnabled="{Binding Settings.ModelUseViews}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource SearchBox}" Tag="Search 3D views..." Text="{Binding ViewSearch, UpdateSourceTrigger=PropertyChanged}"/>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                                    <Button Command="{Binding CheckAllViewsCommand}" Content="All" Margin="0,0,6,0"/>
+                                    <Button Command="{Binding UncheckAllViewsCommand}" Content="None"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" Style="{StaticResource Hint}">
+                                <Run Text="{Binding CheckedViewCount, Mode=OneWay}"/><Run Text=" view(s) checked"/>
+                            </TextBlock>
+                            <ListBox ItemsSource="{Binding ViewsView}" Style="{StaticResource CleanList}" ItemContainerStyle="{StaticResource CleanListItem}"
+                                     IsEnabled="{Binding Settings.ModelUseViews}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding OutputName}" FontSize="11" Foreground="{StaticResource AccentDarkBrush}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Kind}" FontSize="11" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- NWC -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportNwc}">
+                                        <StackPanel>
+                                            <TextBlock Text="NWC" Style="{StaticResource CardTitle}"/>
+                                            <TextBlock Text="Navisworks cache file" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <Border Background="{StaticResource WarnSoftBrush}" CornerRadius="6" Padding="10,7" Margin="0,10,0,0"
+                                            Visibility="{Binding NavisworksAvailable, Converter={StaticResource Vis}, ConverterParameter=invert}">
+                                        <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource WarnBrush}"
+                                                   Text="The Navisworks exporter for this Revit version is not installed on this computer. Install 'Navisworks Exporters' for your Revit year to enable NWC."/>
+                                    </Border>
+                                    <StackPanel IsEnabled="{Binding Settings.ExportNwc}" Margin="0,8,0,0">
+                                        <StackPanel Orientation="Horizontal" Margin="0,4,0,4">
+                                            <TextBlock Text="Coordinates:" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                            <RadioButton Content="Shared" IsChecked="{Binding Settings.NwcSharedCoordinates}" GroupName="nwcCoord"/>
+                                            <RadioButton Content="Project internal" GroupName="nwcCoord" IsChecked="{Binding Settings.NwcInternalCoordinates}"/>
+                                        </StackPanel>
+                                        <CheckBox Content="Convert element properties" IsChecked="{Binding Settings.NwcConvertProperties}"/>
+                                        <CheckBox Content="Divide file into levels" IsChecked="{Binding Settings.NwcDivideIntoLevels}"/>
+                                        <CheckBox Content="Export element IDs" IsChecked="{Binding Settings.NwcElementIds}"/>
+                                        <CheckBox Content="Export URLs" IsChecked="{Binding Settings.NwcUrls}"/>
+                                        <CheckBox Content="Export linked files" IsChecked="{Binding Settings.NwcExportLinks}"/>
+                                        <CheckBox Content="Export room geometry" IsChecked="{Binding Settings.NwcRoomGeometry}"/>
+                                        <CheckBox Content="Export parts" IsChecked="{Binding Settings.NwcExportParts}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- IFC -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Settings.ExportIfc}">
+                                        <StackPanel>
+                                            <TextBlock Text="IFC" Style="{StaticResource CardTitle}"/>
+                                            <TextBlock Text="Industry Foundation Classes (openBIM)" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                    <StackPanel IsEnabled="{Binding Settings.ExportIfc}" Margin="0,8,0,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="IFC version" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding IfcVersions}" SelectedItem="{Binding Settings.IfcVersion}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="Space boundaries" Style="{StaticResource FieldLabel}"/>
+                                                <ComboBox ItemsSource="{Binding IfcSpaceBoundaryOptions}" SelectedIndex="{Binding Settings.IfcSpaceBoundaries}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="Options" Style="{StaticResource FieldLabel}"/>
+                                        <CheckBox Content="Only elements visible in the view" IsChecked="{Binding Settings.IfcVisibleElementsOnly}"/>
+                                        <CheckBox Content="Export Revit property sets" IsChecked="{Binding Settings.IfcRevitPropertySets}"/>
+                                        <CheckBox Content="Export IFC common property sets" IsChecked="{Binding Settings.IfcCommonPropertySets}"/>
+                                        <CheckBox Content="Export base quantities" IsChecked="{Binding Settings.IfcBaseQuantities}"/>
+                                        <CheckBox Content="Split walls and columns by level" IsChecked="{Binding Settings.IfcSplitWallsAndColumns}"/>
+                                        <CheckBox Content="Export linked files" IsChecked="{Binding Settings.IfcExportLinkedFiles}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- ======================= 5 OUTPUT ======================= -->
+            <TabItem>
+                <Grid Margin="28,24,28,20">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,16">
+                        <local:DotMatrixText Text="Output &amp; log" Style="{StaticResource PageTitleDot}"/>
+                        <TextBlock Style="{StaticResource PageSubtitle}" Text="Choose where the files go, check the summary and export."/>
+                    </StackPanel>
+
+                    <!-- destination -->
+                    <Border Grid.Row="1" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Destination folder" Style="{StaticResource CardTitle}"/>
+                            </StackPanel>
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding Settings.OutputFolder, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Settings.OutputFolder}"/>
+                                <Button Grid.Column="1" Command="{Binding BrowseFolderCommand}" Margin="8,0,0,0">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xED25;" Style="{StaticResource Icon}" Margin="0,0,6,0"/><TextBlock Text="Browse"/></StackPanel>
+                                </Button>
+                                <Button Grid.Column="2" Command="{Binding OpenFolderCommand}" Margin="6,0,0,0" ToolTip="Open in Explorer">
+                                    <TextBlock Text="&#xE8A7;" Style="{StaticResource Icon}"/>
+                                </Button>
+                            </Grid>
+                            <CheckBox Content="Create a sub-folder per format (PDF, DWG, ...)" IsChecked="{Binding Settings.SubfolderPerFormat}" Margin="0,12,0,4"/>
+                            <CheckBox Content="Create a dated sub-folder (yyyy-MM-dd)" IsChecked="{Binding Settings.DateSubfolder}"/>
+                            <CheckBox Content="Overwrite existing files (otherwise add a number)" IsChecked="{Binding Settings.OverwriteExisting}"/>
+                            <CheckBox Content="Open the folder when finished" IsChecked="{Binding Settings.OpenFolderWhenDone}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- summary -->
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D2;" Style="{StaticResource Icon}" Foreground="{StaticResource AccentBrush}" Margin="0,0,8,0"/>
+                                <TextBlock Text="Summary" Style="{StaticResource CardTitle}"/>
+                            </StackPanel>
+                            <Button DockPanel.Dock="Bottom" Style="{StaticResource AccentButton}" Command="{Binding ExportCommand}" Padding="14,11" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Export now"/>
+                                </StackPanel>
+                            </Button>
+                            <ItemsControl ItemsSource="{Binding SummaryLines}" Margin="0,10,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,3">
+                                            <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource AccentBrush}" Margin="0,3,8,0" VerticalAlignment="Top"/>
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- log -->
+                    <Border Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource Card}" Margin="0" Padding="0">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Top" Margin="18,14,18,8">
+                                <TextBlock Text="Export log" Style="{StaticResource CardTitle}"/>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ClearLogCommand}" Content="Clear" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid>
+                                <TextBlock Text="Nothing exported yet. Results of each file will appear here." Style="{StaticResource Hint}" Margin="18,4,18,18"
+                                           Visibility="{Binding Log.Count, Converter={StaticResource Vis}, ConverterParameter=invert}"/>
+                                <ListBox ItemsSource="{Binding Log}" Style="{StaticResource CleanList}" Margin="8,0,8,8">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource CleanListItem}">
+                                            <Setter Property="Cursor" Value="Arrow"/>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="24"/><ColumnDefinition Width="64"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="12" Foreground="{Binding Level, Converter={StaticResource LogBrush}}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding TimeText}" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- ============================== PROGRESS OVERLAY ============================== -->
+        <!-- Stays open after the export so the result of every file can be read; Close hides it. -->
+        <Grid Grid.ColumnSpan="2" Background="#D40B0507" Visibility="{Binding ShowProgress, Converter={StaticResource Vis}}">
+            <Border Style="{StaticResource Card}" Width="760" Margin="32" MaxHeight="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Padding="26,24" BorderBrush="{StaticResource AccentLineBrush}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.6" Color="#000000"/>
+                </Border.Effect>
+                <DockPanel>
+                    <!-- header: state + big percentage -->
+                    <Grid DockPanel.Dock="Top">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <local:DotMatrixText Text="{Binding ProgressTitle}" Pitch="3.2" DotSize="2.3" Foreground="{StaticResource TextBrush}"/>
+                            <TextBlock Margin="0,10,0,0" FontSize="12" Foreground="{StaticResource MutedBrush}">
+                                <Run Text="{Binding ProgressCounter, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding TimeText, Mode=OneWay}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <local:DotMatrixText Grid.Column="1" Text="{Binding PercentText}" Pitch="6" DotSize="4.4" VerticalAlignment="Bottom"
+                                             Foreground="{StaticResource AccentDarkBrush}"/>
+                    </Grid>
+
+                    <ProgressBar DockPanel.Dock="Top" Margin="0,18,0,0" Value="{Binding ProgressValue, Mode=OneWay}" Maximum="{Binding ProgressMax}"/>
+
+                    <!-- now exporting + tallies -->
+                    <Grid DockPanel.Dock="Top" Margin="0,14,0,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding ProgressText}" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextBrush}" FontFamily="Consolas"
+                                   VerticalAlignment="Center" ToolTip="{Binding ProgressText}"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource SuccessBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Margin="6,0,14,0" FontSize="12"><Run Text="{Binding DoneCount, Mode=OneWay}"/><Run Text=" done"/></TextBlock>
+                            <Ellipse Width="7" Height="7" Fill="#FF8A4C" VerticalAlignment="Center"/>
+                            <TextBlock Margin="6,0,14,0" FontSize="12"><Run Text="{Binding FailedCount, Mode=OneWay}"/><Run Text=" failed"/></TextBlock>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource LineStrongBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Margin="6,0,0,0" FontSize="12"><Run Text="{Binding ProgressMax, Mode=OneWay}"/><Run Text=" in queue"/></TextBlock>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- actions -->
+                    <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                        <TextBlock Text="Each file is exported in turn; Cancel stops after the current file." Style="{StaticResource Hint}" VerticalAlignment="Center"
+                                   Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Command="{Binding CancelCommand}" Content="Cancel" MinWidth="96"
+                                    Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
+                            <Button Command="{Binding OpenFolderCommand}" Margin="0,0,8,0"
+                                    Visibility="{Binding IsBusy, Converter={StaticResource Vis}, ConverterParameter=invert}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE838;" Style="{StaticResource Icon}" Margin="0,0,8,0"/><TextBlock Text="Open folder"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource AccentButton}" Command="{Binding CloseProgressCommand}" Content="Close" MinWidth="96" Padding="14,7"
+                                    Visibility="{Binding IsBusy, Converter={StaticResource Vis}, ConverterParameter=invert}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- the queue: every file with its live status -->
+                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Background="{StaticResource InputBrush}">
+                        <ListBox x:Name="QueueList" ItemsSource="{Binding Queue}" Style="{StaticResource CleanList}" Margin="4" MinHeight="160"
+                                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Focusable" Value="False"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="bd" Padding="10,6" CornerRadius="3" Background="Transparent" Margin="0,1">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding State}" Value="Running">
+                                                        <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}"/>
+                                                    </DataTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="52"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- status mark -->
+                                        <Grid VerticalAlignment="Center" HorizontalAlignment="Left">
+                                            <Ellipse x:Name="waitDot" Width="8" Height="8" Stroke="{StaticResource LineStrongBrush}" StrokeThickness="1.5"/>
+                                            <Ellipse x:Name="runDot" Width="9" Height="9" Fill="#FF5A70" Visibility="Collapsed"/>
+                                            <TextBlock x:Name="glyph" Style="{StaticResource Icon}" FontSize="12" Visibility="Collapsed"/>
+                                        </Grid>
+
+                                        <Border Grid.Column="1" Background="{StaticResource AccentSofterBrush}" BorderBrush="{StaticResource AccentLineBrush}" BorderThickness="1"
+                                                CornerRadius="3" Padding="0,1" Width="42" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Format}" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource AccentDarkBrush}" HorizontalAlignment="Center"/>
+                                        </Border>
+
+                                        <TextBlock x:Name="file" Grid.Column="2" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                   ToolTip="{Binding FileName}" Foreground="{StaticResource MutedBrush}"/>
+
+                                        <TextBlock x:Name="note" Grid.Column="3" Text="{Binding StateText}" FontSize="12" Margin="12,0,0,0" MaxWidth="260"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{StaticResource PlaceholderBrush}"/>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding State}" Value="Running">
+                                            <Setter TargetName="waitDot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="runDot" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="file" Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                            <Setter TargetName="file" Property="FontWeight" Value="SemiBold"/>
+                                            <Setter TargetName="note" Property="Foreground" Value="{StaticResource AccentDarkBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Done">
+                                            <Setter TargetName="waitDot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="glyph" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="glyph" Property="Text" Value="&#xE73E;"/>
+                                            <Setter TargetName="glyph" Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                                            <Setter TargetName="file" Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                            <Setter TargetName="note" Property="Text" Value="{Binding Note}"/>
+                                            <Setter TargetName="note" Property="ToolTip" Value="{Binding Note}"/>
+                                            <Setter TargetName="note" Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Failed">
+                                            <Setter TargetName="waitDot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="glyph" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="glyph" Property="Text" Value="&#xE711;"/>
+                                            <Setter TargetName="glyph" Property="Foreground" Value="#FF8A4C"/>
+                                            <Setter TargetName="file" Property="Foreground" Value="{StaticResource TextBrush}"/>
+                                            <Setter TargetName="note" Property="Text" Value="{Binding Note}"/>
+                                            <Setter TargetName="note" Property="ToolTip" Value="{Binding Note}"/>
+                                            <Setter TargetName="note" Property="Foreground" Value="#FF8A4C"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Skipped">
+                                            <Setter TargetName="waitDot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="glyph" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="glyph" Property="Text" Value="&#xE738;"/>
+                                            <Setter TargetName="glyph" Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                            <Setter TargetName="note" Property="Text" Value="{Binding Note}"/>
+                                            <Setter TargetName="note" Property="ToolTip" Value="{Binding Note}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding State}" Value="Cancelled">
+                                            <Setter TargetName="waitDot" Property="Visibility" Value="Collapsed"/>
+                                            <Setter TargetName="glyph" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="glyph" Property="Text" Value="&#xE738;"/>
+                                            <Setter TargetName="glyph" Property="Foreground" Value="{StaticResource MutedBrush}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
