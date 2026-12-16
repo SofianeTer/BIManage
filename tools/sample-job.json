@@ -1,0 +1,33 @@
+// BIManage job, proof of concept. Comments are allowed.
+{
+  "name": "PoC - weekly NWC",
+  "outputFolder": "C:\\BIManage\\Output",
+  // "logFolder": "C:\\BIManage\\Logs",          // default: outputFolder\_logs
+  "profile": "Navis - Shared coords",            // a SofTer-Pro profile with NWC ticked
+  "viewRules": {
+    "nwc": ["NWC", "Navis"],
+    "ifc": ["IFC"],
+    "match": "Contains",                         // Contains | Exact | Wildcard (e.g. "NWC_*")
+    "ignoreCase": true,
+    "several": "EachView",                       // EachView | FirstOnly
+    "none": "SkipAndFlag"                        // SkipAndFlag | WholeModel
+  },
+  "healthCheck": {
+    // "outputFolder": "Z:\\...\\00_BIM\\Health Checks",   // default: outputFolder\HealthCheck
+    "checks": null,                              // null = every enabled check
+    "timeoutMinutes": 30
+  },
+  "exitRevitWhenDone": true,
+  "models": [
+    // Paste the block from KCD > Export > "Copy cloud IDs" here.
+    {
+      "name": "R1029_IslandDev_ARC",
+      "cloud": {
+        "region": "EMEA",
+        "projectGuid": "00000000-0000-0000-0000-000000000000",
+        "modelGuid": "00000000-0000-0000-0000-000000000000"
+      },
+      "tasks": { "export": true, "healthCheck": true, "audit": false }
+    }
+  ]
+}

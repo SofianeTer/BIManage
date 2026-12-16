@@ -13,6 +13,7 @@
     <LangVersion Condition="$(RevitVersion) &lt; 2025">7.3</LangVersion>
     <DefineConstants Condition="$(RevitVersion) &gt;= 2022">$(DefineConstants);REVIT2022_OR_GREATER</DefineConstants>
     <DefineConstants Condition="$(RevitVersion) &gt;= 2024">$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="$(RevitVersion) &gt;= 2025">$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -41,12 +42,23 @@
       <HintPath>$(RevitInstallDir)\RevitAPIUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Ribbon access (BIManage finds the HealthCheck pyRevit button by its text) -->
+    <Reference Include="AdWindows">
+      <HintPath>$(RevitInstallDir)\AdWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="System.Drawing" Condition="$(RevitVersion) &lt; 2025" />
     <Reference Include="System.Management" Condition="$(RevitVersion) &lt; 2025" />
   </ItemGroup>
 
   <ItemGroup Condition="$(RevitVersion) &gt;= 2025">
     <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <!-- BIManage batch mode needs .NET 8 (System.Text.Json); not built for Revit 2024 and older -->
+  <ItemGroup Condition="$(RevitVersion) &lt; 2025">
+    <Compile Remove="Batch\**" />
+    <Compile Remove="Commands\CopyCloudIdsCommand.cs" />
   </ItemGroup>
 
   <ItemGroup>

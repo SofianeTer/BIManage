@@ -37,6 +37,23 @@ namespace SofTerPro
                 };
 
                 panel.AddItem(data);
+
+#if REVIT2025_OR_GREATER
+                // BIManage: cloud ID helper + unattended batch mode (only when started by BIManage).
+                var ids = new PushButtonData(
+                    "KCD_BIManage_CloudIds",
+                    "Copy\ncloud IDs",
+                    Assembly.GetExecutingAssembly().Location,
+                    typeof(CopyCloudIdsCommand).FullName)
+                {
+                    ToolTip = "BIManage - copy this cloud model's region, project and model IDs for a scheduled job.",
+                    LargeImage = IconFactory.Create(32),
+                    Image = IconFactory.Create(16)
+                };
+                panel.AddItem(ids);
+
+                SofTerPro.Batch.BatchRunner.StartIfRequested(application);
+#endif
                 return Result.Succeeded;
             }
             catch (Exception ex)
