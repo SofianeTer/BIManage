@@ -5,15 +5,8 @@ through a SofTer-Pro profile, runs HealthCheck, closes the model and exits. Abou
 
 ## 1. Build and install SofTer-Pro (with BIManage batch mode)
 
-Close Revit, then in a terminal at the repository root:
-
-```bat
-dotnet build SofTerPro\SheetOut\SofTerPro.csproj -c Release -p:Platform=x64
-SofTerPro\Install-SofTerPro.cmd
-```
-
-(Same build command as before; if `dotnet` isn't on PATH use
-`%LOCALAPPDATA%\Microsoft\dotnet-sdk8\dotnet.exe`.)
+Close Revit, then **double-click `Build-And-Install.cmd`** in the downloaded folder.
+It builds the add-in and installs it. If it says BUILD FAILED, send the red error lines.
 
 On the **KCD** tab you should now see a second button: **Copy cloud IDs**.
 
